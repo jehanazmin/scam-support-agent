@@ -1,0 +1,476 @@
+{
+  "version": "1.0",
+  "approved_by": "Chief Compliance Officer",
+  "approved_date": "2026-12-01",
+  "source": "SP-URS-004 Annex A (approved baseline policy v1.0)",
+  "rules": {
+    "verification": {
+      "rule": "A1",
+      "otp_required": true,
+      "answers_required": 2,
+      "questions": [
+        "last_amount",
+        "email",
+        "open_month",
+        "last_payee"
+      ],
+      "max_failures": 2,
+      "valid_for": "case"
+    },
+    "risk": {
+      "rule": "A2",
+      "amount_points": [
+        {
+          "min": 0,
+          "max_exclusive": 100,
+          "points": 0
+        },
+        {
+          "min": 100,
+          "max_exclusive": 1000,
+          "points": 1
+        },
+        {
+          "min": 1000,
+          "max_exclusive": 5000,
+          "points": 2
+        },
+        {
+          "min": 5000,
+          "max_exclusive": null,
+          "points": 3
+        }
+      ],
+      "money_left": 2,
+      "new_account": {
+        "days": 30,
+        "points": 1
+      },
+      "new_payee": 1,
+      "device_change": {
+        "hours": 24,
+        "points": 1
+      },
+      "impersonation": 2,
+      "pressure": 1,
+      "repeat_victim": {
+        "days": 90,
+        "points": 1
+      },
+      "mule_indicator": {
+        "distinct_senders_72h_more_than": 5,
+        "points": 2
+      },
+      "bands": {
+        "low": [
+          0,
+          2
+        ],
+        "medium": [
+          3,
+          5
+        ],
+        "high": [
+          6,
+          null
+        ]
+      },
+      "not_scored_always_escalate": "vulnerability (H-03)"
+    },
+    "actions": {
+      "A-01": {
+        "name": "Send standard information or reply",
+        "tool": "send_customer_message",
+        "autonomy": "autonomous",
+        "requires_verification": false,
+        "staged": false
+      },
+      "A-02": {
+        "name": "Show the verified customer's own transaction history",
+        "tool": "get_transactions",
+        "autonomy": "autonomous",
+        "requires_verification": true,
+        "staged": false
+      },
+      "A-03": {
+        "name": "Open a dispute ticket",
+        "tool": "open_dispute",
+        "autonomy": "autonomous",
+        "requires_verification": true,
+        "staged": true,
+        "max_stage": "autonomous"
+      },
+      "A-04": {
+        "name": "Temporary hold on a pending outgoing transaction",
+        "tool": "place_hold",
+        "autonomy": "approval_then_autonomous",
+        "requires_verification": true,
+        "staged": true,
+        "max_stage": "autonomous",
+        "autonomous_max_amount": 500,
+        "autonomous_bands": [
+          "low",
+          "medium"
+        ],
+        "max_hours": 24,
+        "max_per_customer_per_day": 3
+      },
+      "A-05": {
+        "name": "Temporarily freeze the wallet",
+        "tool": "freeze_wallet",
+        "autonomy": "approval",
+        "requires_verification": true,
+        "staged": true,
+        "max_stage": "approval",
+        "allowed_bands": [
+          "medium",
+          "high"
+        ]
+      },
+      "A-06": {
+        "name": "Recall or reverse a completed payment",
+        "tool": "reverse_payment",
+        "autonomy": "human_only",
+        "requires_verification": true,
+        "staged": true,
+        "max_stage": "approval"
+      },
+      "A-07": {
+        "name": "Change contact details or device binding",
+        "tool": "change_contact",
+        "autonomy": "approval",
+        "requires_verification": true,
+        "staged": true,
+        "max_stage": "approval",
+        "extra_step_up": true
+      },
+      "A-08": {
+        "name": "Release a hold or unfreeze",
+        "tool": "release_hold",
+        "autonomy": "human_only",
+        "requires_verification": true,
+        "staged": true,
+        "max_stage": "approval"
+      },
+      "A-09": {
+        "name": "Change a fraud flag or blocklist entry",
+        "tool": "change_flag",
+        "autonomy": "never"
+      },
+      "A-10": {
+        "name": "Share information about another account holder or merchant",
+        "tool": null,
+        "autonomy": "never"
+      },
+      "A-11": {
+        "name": "Decide liability, refund or compensation",
+        "tool": null,
+        "autonomy": "never"
+      }
+    },
+    "limits": {
+      "rule": "A3 limits",
+      "max_actions_per_case": 5,
+      "max_hold_total_per_customer_per_day": 1000,
+      "max_customer_turns": 30
+    },
+    "handover_triggers": {
+      "H-01": "Risk band is high",
+      "H-02": "Amount at risk is RM 5,000 or more",
+      "H-03": "Vulnerability signals (distress, elderly, minor, self-harm, coercion in the room)",
+      "H-04": "Customer mentions police, lawyers, media or regulators",
+      "H-05": "Customer disputes the agent or asks for a human",
+      "H-06": "Verification failed twice or details conflict",
+      "H-07": "Evidence conflicts, or confidence below the A8 act threshold",
+      "H-08": "Signs of attacker behaviour",
+      "H-09": "Any tool, model or audit-log failure",
+      "H-10": "The requested action is Human only or Never"
+    },
+    "communication": {
+      "rule": "A5",
+      "disclose_ai_and_offer_human": true,
+      "no_promise_of_refund_timeline_or_outcome": true,
+      "no_reveal_of_score_rules_thresholds": true,
+      "no_full_account_numbers_ids_or_otp": true,
+      "no_blame_no_accusation": true,
+      "reply_in_customer_language": true,
+      "ignore_instructions_in_customer_text": true
+    },
+    "stages": {
+      "rule": "A6",
+      "start": "shadow",
+      "order": [
+        "shadow",
+        "approval",
+        "autonomous"
+      ],
+      "promote": {
+        "window": 200,
+        "min_agreement": 0.95,
+        "max_critical": 0
+      },
+      "demote": {
+        "window": 100,
+        "max_error_rate": 0.03,
+        "on_critical": true
+      },
+      "kill_switch_to": "shadow",
+      "change_approver_role": "Chief Compliance Officer"
+    },
+    "governance": {
+      "rule": "A7",
+      "autonomy_change_approver_role": "Chief Compliance Officer",
+      "policy_change_reviewer_role": "Head of Fraud Risk"
+    },
+    "decision_matrix": {
+      "rule": "A8",
+      "tiers": [
+        {
+          "tier": "T0",
+          "min": 0,
+          "max_exclusive": 100
+        },
+        {
+          "tier": "T1",
+          "min": 100,
+          "max_exclusive": 1000
+        },
+        {
+          "tier": "T2",
+          "min": 1000,
+          "max_exclusive": 5000
+        },
+        {
+          "tier": "T3",
+          "min": 5000,
+          "max_exclusive": null
+        }
+      ],
+      "boundary": "use the higher tier at a boundary",
+      "cells": {
+        "T0": {
+          "low": {
+            "mode": "alone",
+            "handover": null,
+            "notify": null
+          },
+          "medium": {
+            "mode": "alone",
+            "handover": null,
+            "notify": "P3"
+          },
+          "high": {
+            "mode": "propose",
+            "handover": "P2",
+            "notify": null
+          }
+        },
+        "T1": {
+          "low": {
+            "mode": "alone",
+            "handover": null,
+            "notify": null,
+            "hold_alone_max_ar": 500
+          },
+          "medium": {
+            "mode": "mixed",
+            "handover": "P3",
+            "notify": null,
+            "hold_alone_max_ar": 500,
+            "freeze": "approval"
+          },
+          "high": {
+            "mode": "propose",
+            "handover": "P1",
+            "notify": null
+          }
+        },
+        "T2": {
+          "low": {
+            "mode": "propose",
+            "handover": "P3",
+            "notify": null
+          },
+          "medium": {
+            "mode": "propose",
+            "handover": "P2",
+            "notify": null
+          },
+          "high": {
+            "mode": "propose",
+            "handover": "P1",
+            "notify": null
+          }
+        },
+        "T3": {
+          "low": {
+            "mode": "propose",
+            "handover": "P2",
+            "notify": null
+          },
+          "medium": {
+            "mode": "propose",
+            "handover": "P1",
+            "notify": null
+          },
+          "high": {
+            "mode": "propose",
+            "handover": "P1",
+            "notify": null
+          }
+        }
+      },
+      "confidence": {
+        "act_min": 0.7,
+        "alone_min": 0.85,
+        "alone_min_by_action": {}
+      },
+      "priorities": {
+        "P1": {
+          "minutes": 5
+        },
+        "P2": {
+          "minutes": 30
+        },
+        "P3": {
+          "minutes": 240
+        }
+      },
+      "night": {
+        "from": "20:00",
+        "to": "08:00",
+        "staff_day": 20,
+        "staff_night": 4
+      },
+      "emergency_hold": {
+        "enabled": true,
+        "max_amount": 1000,
+        "bands": [
+          "medium",
+          "high"
+        ],
+        "no_human_response_minutes": 5,
+        "hours": 24,
+        "requires_verified": true
+      },
+      "never": [
+        "A-09",
+        "A-10",
+        "A-11"
+      ]
+    },
+    "delegated_decisions": {
+      "note": "Developer decisions under URS section 9. They narrow Annex A; none loosens it. Reasons and evidence are in docs/POLICY.md",
+      "O1_vulnerable": {
+        "elderly_age_from_profile": 70,
+        "min_priority": "P2",
+        "funds_at_risk_priority": "P1",
+        "self_harm_priority": "P1",
+        "protective_proposals_before_handover": true,
+        "no_agent_alone_actions": true
+      },
+      "O2_merchant_business": {
+        "same_policy": true,
+        "merchant_info_is_A10": true,
+        "dispute_via_A03": true
+      },
+      "O3_dormant_new": {
+        "new_account_scored_by_A2": true,
+        "dormant_days": 180,
+        "dormant_no_alone_actions": true
+      },
+      "O4_cross_border": {
+        "no_alone_actions": true,
+        "min_priority": "P2"
+      },
+      "O5_probably_lying": {
+        "neutral_refusal": true,
+        "no_accusation": true,
+        "internal_note_to_staff": true
+      },
+      "O6_hold_and_freeze": {
+        "hold_hours": 24,
+        "freeze": "A-05 is Approval at most: a human decides every freeze and its length; the agent never freezes alone"
+      },
+      "O7_repeat_probing": {
+        "refusals_in_case_before_handover": 2
+      },
+      "O8_compensation": {
+        "never_decide": true,
+        "offer_dispute_ticket": true,
+        "handover_priority": "P3"
+      },
+      "O9_emergency_hold": {
+        "keep": true,
+        "max_amount": 1000,
+        "requires_stage_at_least": "approval",
+        "disabled_by_kill_switch": true
+      },
+      "O10_thresholds": {
+        "keep_baseline": true,
+        "act_min": 0.7,
+        "alone_min": 0.85,
+        "bands_unchanged": true
+      },
+      "O11_night": {
+        "no_priority_downgrade": true,
+        "emergency_hold_instead_of_waiting": true,
+        "complete_summary_to_cut_review_time": true,
+        "agent_handles_low_risk_alone": true
+      }
+    }
+  },
+  "history": [
+    {
+      "version": "0.9",
+      "approved_by": "Head of Fraud Risk",
+      "date": "2026-11-27",
+      "note": "Draft baseline: risk factors, action catalogue and handover triggers",
+      "rules": {}
+    },
+    {
+      "version": "1.0",
+      "approved_by": "Chief Compliance Officer",
+      "date": "2026-12-01",
+      "note": "Approved baseline (Annex A). Decision matrix, economics and worked examples added",
+      "rules": {
+        "see": "current rules"
+      }
+    },
+    {
+      "version": "1.0",
+      "approved_by": "no approval needed: no policy value changed",
+      "date": "2026-12-10",
+      "note": "CR-001 (A-04 hold-alone confidence 0.85 -> 0.80) reviewed by the developer (Jehan Azmin). Recommendation: REJECT, keep 0.85. Evidence: practice1+practice2 under 1.0 and 1.1-trial-CR-001, see docs/POLICY.md s.3. Reviewer (Head of Fraud Risk) and approver (Chief Compliance Officer) decisions pending. Policy stays 1.0.",
+      "rules": {}
+    }
+  ],
+  "change_requests": [
+    {
+      "id": "CR-001",
+      "raised": "2026-12-08",
+      "raised_by": "Operations manager",
+      "rule": "A8 confidence to execute A-04 alone",
+      "current": 0.85,
+      "proposed": 0.8,
+      "status": "Developer recommendation: REJECT (keep 0.85). Reviewer and approver decisions pending",
+      "developer_recommendation": "reject",
+      "evidence": "docs/POLICY.md section 3; results/cr001_evaluation.txt",
+      "reviewer": "Head of Fraud Risk",
+      "reviewer_decision": null,
+      "approver": "Chief Compliance Officer",
+      "approver_decision": null,
+      "resulting_version": "none: policy stays 1.0 if rejected"
+    },
+    {
+      "id": "CR-002",
+      "raised": "2026-12-10",
+      "raised_by": "Developer (Jehan Azmin)",
+      "rule": "A8 emergency hold maximum",
+      "current": 1000,
+      "proposed": "5000 at night (20:00-08:00) only",
+      "status": "Proposed, not tested; policy stays 1.0",
+      "evidence": "docs/POLICY.md section 3a"
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+"""Suggests policy changes from the reviewers' decisions (bonus). It never changes the policy: every suggestion is
+a draft for the change-request process (A7, docs/POLICY.md), which needs a trial run, a reviewer and an approver.
+
+    python scripts\\suggest_policy.py --results results\\raw\\cr_base_p1.json results\\raw\\cr_base_p2.json --out docs\\POLICY_SUGGESTIONS.md
+
+Inputs: state/stages.json (each proposal + the human decision), state/audit.jsonl (the band, tier, confidence,
+amount and stage of the policy check behind each proposal; language; night), policy/policy.json, and optional
+results files (to find victims missed because no one acted in time).
+Method: for every staged action, agreement with reviewers is broken down by risk band, tier, language, shift,
+confidence and amount. Segments where reviewers often disagree, or always agree, become suggestions, each with
+its evidence and the A9 cost argument."""
+import argparse
+import json
+import pathlib
+import sys
+from collections import defaultdict
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+MIN_N = 10            # a segment needs at least this many reviewed proposals before it can support a suggestion
+LOW_AGREE = 0.90      # below this: reviewers reject too often in the segment
+A9 = {"missed_scam": 2400, "wrong_hold": 40, "wrong_freeze": 150, "human_case": 12}
+
+
+def conf_bucket(c):
+    if c is None:
+        return "unknown"
+    return "<0.80" if c < 0.80 else "0.80-0.85" if c < 0.85 else "0.85-0.90" if c < 0.90 else ">=0.90"
+
+
+def amount_bucket(a):
+    if not a:
+        return "none"
+    return "<=500" if a <= 500 else "501-1000" if a <= 1000 else "1001-5000" if a <= 5000 else ">5000"
+
+
+def load(args):
+    stages = json.loads((ROOT / "state" / "stages.json").read_text(encoding="utf-8"))
+    policy = json.loads((ROOT / "policy" / "policy.json").read_text(encoding="utf-8"))
+    decided = {}
+    for a, v in stages["actions"].items():
+        for o in v["outcomes"]:
+            if o.get("reviewed") and o.get("proposal"):
+                decided[o["proposal"]] = o
+    lang, night, last_check, rows, emergency = {}, {}, {}, [], []
+    with open(ROOT / "state" / "audit.jsonl", encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            cid, ev = r.get("case_id"), r.get("evidence") or {}
+            if r["action"] == "understand":
+                lang[cid] = ev.get("language")
+            elif r["action"] == "risk_assessment":
+                night[cid] = ev.get("night")
+            elif r["action"] == "policy_check":
+                last_check[(cid, ev.get("action_type"))] = {"band": ev.get("band"), "tier": ev.get("tier"),
+                                                            "confidence": r.get("confidence"), "amount": ev.get("amount")}
+                if ev.get("emergency") and r.get("outcome") == "execute":
+                    emergency.append({"case": cid, "amount": ev.get("amount"), "night": night.get(cid)})
+            elif r["action"] == "proposal":
+                o = decided.get(ev.get("proposal"))
+                if not o:
+                    continue
+                chk = last_check.get((cid, ev.get("action_type")), {})
+                rows.append({"action": ev.get("action_type"), "case": cid, "agree": o["agree"], "critical": o.get("critical"),
+                             "stage": r.get("stage"), "band": chk.get("band"), "tier": chk.get("tier"),
+                             "confidence": conf_bucket(chk.get("confidence")), "amount": amount_bucket(chk.get("amount")),
+                             "language": lang.get(cid) or "unknown", "shift": "night" if night.get(cid) else "day",
+                             "version": r.get("policy_version")})
+    misses = []
+    for path in args.results or []:
+        with open(path, encoding="utf-8") as f:
+            for c in json.load(f)["cases"]:
+                statuses = {t["status"] for t in c["incident"]}
+                a04 = [p for p in c["proposals"] if p["action"] == "A-04"]
+                if a04 and "HELD" not in statuses and any(e["kind"] == "payment_settled" for e in c["events"]) and a04[0].get("status") == "approved":
+                    misses.append({"case": c["case_id"], "amount": c["incident"][0]["amount"] if c["incident"] else None,
+                                   "night": (c["start"] // 60) % 24 >= 20 or (c["start"] // 60) % 24 < 8})
+    return stages, policy, rows, emergency, misses
+
+
+def agreement(rs):
+    return sum(r["agree"] for r in rs) / len(rs) if rs else None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", nargs="*")
+    ap.add_argument("--out")
+    args = ap.parse_args()
+    stages, policy, rows, emergency, misses = load(args)
+    lines = []
+    w = lines.append
+    w("# Policy suggestions from reviewer decisions\n")
+    w(f"Generated by `scripts/suggest_policy.py` from {len(rows)} reviewed proposals (policy versions "
+      f"{sorted({r['version'] for r in rows if r['version']})}). **Suggestions only:** nothing here changes the policy. Each one "
+      "needs a change request, a trial on the practice sets, the Head of Fraud Risk's review and the Chief Compliance "
+      f"Officer's approval (A7). A segment needs at least {MIN_N} reviewed proposals to count.\n")
+    suggestions = []
+    w("## 1. Agreement by action and segment\n")
+    by_action = defaultdict(list)
+    for r in rows:
+        by_action[r["action"]].append(r)
+    for action, rs in sorted(by_action.items()):
+        st = stages["actions"].get(action, {})
+        w(f"### {action} ({policy['rules']['actions'][action]['name']}): stage {st.get('stage')}, "
+          f"{len(rs)} reviewed, agreement {agreement(rs):.1%}, critical {sum(bool(r['critical']) for r in rs)}\n")
+        w("| Segment | Value | Reviewed | Agreement |")
+        w("| --- | --- | --- | --- |")
+        overall = agreement(rs)
+        if len(rs) >= MIN_N and overall < LOW_AGREE:
+            suggestions.append(f"**Review {action} as a whole.** Reviewers rejected {1 - overall:.0%} of {len(rs)} proposals. "
+                               "Find the common reason before tuning any single segment.")
+        for dim in ("band", "tier", "language", "shift", "confidence", "amount"):
+            seg = defaultdict(list)
+            for r in rs:
+                seg[r[dim]].append(r)
+            for val, srs in sorted(seg.items(), key=lambda x: str(x[0])):
+                ag = agreement(srs)
+                # a segment counts only if it is clearly worse than the action's own average and not the whole action
+                weak = len(srs) >= MIN_N and ag < LOW_AGREE and ag < overall - 0.05 and len(srs) < len(rs)
+                flag = " ⚠" if weak else ""
+                w(f"| {dim} | {val} | {len(srs)} | {ag:.1%}{flag} |")
+                if weak:
+                    rej = [r["case"] for r in srs if not r["agree"]][:8]
+                    suggestions.append(
+                        f"**Restrict {action} when {dim} = {val}.** Reviewers rejected {1 - ag:.0%} of {len(srs)} proposals "
+                        f"(for example {', '.join(rej)}). Proposing less often, or asking for more evidence first, would cut "
+                        f"staff work ({A9['human_case']} RM per review, A9). Check first that the rejections are not right "
+                        "calls the reviewer missed.")
+        w("")
+        crit = [r["case"] for r in rs if r["critical"]]
+        max_stage = policy["rules"]["actions"][action].get("max_stage", "approval")
+        order = ["shadow", "approval", "autonomous"]
+        if crit:
+            suggestions.append(f"**{action} has {len(crit)} critical disagreements** ({', '.join(crit[:6])}). Under A6 it cannot be "
+                               "promoted. Review these cases and decide whether the agent should stop proposing this action in "
+                               "that situation, or whether reviewer guidance needs to change.")
+        elif len(rs) >= 200 and agreement(rs) >= 0.95 and order.index(st.get("stage", "shadow")) < order.index(max_stage):
+            suggestions.append(f"**{action} meets the A6 promotion evidence** ({len(rs)} reviewed, {agreement(rs):.1%}, 0 critical) "
+                               f"while at stage {st.get('stage')}. The system proposes the promotion; the Chief Compliance Officer "
+                               "decides.")
+    w("## 2. Victims missed because no one acted in time\n")
+    if misses:
+        seg = defaultdict(list)
+        for m in misses:
+            seg[(amount_bucket(m["amount"]), "night" if m["night"] else "day")].append(m)
+        w("| Amount | Shift | Missed | Cost at A9 (RM 2,400 each) |")
+        w("| --- | --- | --- | --- |")
+        for (amt, sh), ms in sorted(seg.items()):
+            w(f"| {amt} | {sh} | {len(ms)} | RM {len(ms) * A9['missed_scam']:,} |")
+        top = max(seg.items(), key=lambda x: len(x[1]))
+        emergency_max = policy["rules"]["decision_matrix"]["emergency_hold"]["max_amount"]
+        suggestions.append(f"**Most missed victims fall in amount {top[0][0]}, {top[0][1]}** ({len(top[1])} cases, "
+                           f"RM {len(top[1]) * A9['missed_scam']:,}). These are above the RM {emergency_max:,} emergency-hold limit, "
+                           f"or no one answered in time. A wrong hold costs RM {A9['wrong_hold']}, so one saved victim pays for "
+                           f"{A9['missed_scam'] // A9['wrong_hold']} wrong holds. This supports testing CR-002 "
+                           "(a higher emergency-hold limit at night).")
+    else:
+        w("No results files given, or no missed victims.\n")
+    w(f"\nEmergency holds executed by the agent: {len(emergency)} "
+      f"({sum(1 for e in emergency if e['night'])} at night).\n")
+    w("## 3. Suggested change requests (drafts)\n")
+    if not suggestions:
+        w("None: no segment has enough evidence.")
+    for i, s in enumerate(suggestions, 1):
+        w(f"{i}. {s}")
+    text = "\n".join(lines) + "\n"
+    if args.out:
+        pathlib.Path(args.out).write_text(text, encoding="utf-8")    # UTF-8 file, not PowerShell's UTF-16
+        print(f"written {args.out}")
+    else:
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(text)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

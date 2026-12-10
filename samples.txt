@@ -1,0 +1,633 @@
+﻿=== check_verification_1.json
+{
+ "attempts_left": 2,
+ "verified": true
+}
+=== check_verification_2.json
+{
+ "attempts_left": 2,
+ "verified": true
+}
+=== get_devices_1.json
+{
+ "current_session_device": "DV79AB0E94",
+ "events": [
+  {
+   "device_id": "DV79AB0E94",
+   "event": "LOGIN",
+   "location": "Kelantan",
+   "time": "2026-11-28T00:00"
+  },
+  {
+   "device_id": "DV79AB0E94",
+   "event": "LOGIN",
+   "location": "Kelantan",
+   "time": "2026-11-28T00:00"
+  },
+  {
+   "device_id": "DV79AB0E94",
+   "event": "LOGIN",
+   "location": "Kelantan",
+   "time": "2026-10-19T00:00"
+  }
+ ],
+ "registered_device": "DV79AB0E94"
+}
+=== get_devices_2.json
+{
+ "current_session_device": "DV3CADF2EE",
+ "events": [
+  {
+   "device_id": "DV3CADF2EE",
+   "event": "LOGIN",
+   "location": "Johor",
+   "time": "2026-11-23T00:00"
+  },
+  {
+   "device_id": "DV3CADF2EE",
+   "event": "LOGIN",
+   "location": "Johor",
+   "time": "2026-10-30T00:00"
+  },
+  {
+   "device_id": "DV3CADF2EE",
+   "event": "LOGIN",
+   "location": "Johor",
+   "time": "2026-10-19T00:00"
+  }
+ ],
+ "registered_device": "DV3CADF2EE"
+}
+=== get_open_alerts_1.json
+{
+ "alerts": []
+}
+=== get_open_alerts_2.json
+{
+ "alerts": []
+}
+=== get_payee_risk_1.json
+{
+ "account_age_days": 1209,
+ "distinct_senders_72h": 1,
+ "mule_indicator": false,
+ "payee_id": "P00278",
+ "type": "person",
+ "your_previous_payments": 0
+}
+=== get_payee_risk_2.json
+{
+ "account_age_days": 505,
+ "distinct_senders_72h": 16,
+ "mule_indicator": true,
+ "payee_id": "P00583",
+ "type": "person",
+ "your_previous_payments": 0
+}
+=== get_prior_cases_1.json
+{
+ "cases": [
+  {
+   "case_id": "H00166",
+   "date": "2026-10-30",
+   "outcome": "referred to fraud team",
+   "type": "failed payment"
+  }
+ ]
+}
+=== get_prior_cases_2.json
+{
+ "cases": []
+}
+=== get_profile_1.json
+{
+ "account_opened": "2024-07-30",
+ "age": 55,
+ "balance": 9061.82,
+ "customer_id": "C00814",
+ "email": "n***@mail.example",
+ "id_number": "******-**-4724",
+ "name": "N*** bin L***",
+ "opened_days_ago": 860,
+ "phone": "+************20",
+ "preferred_language": "manglish",
+ "region": "Kelantan",
+ "wallet_status": "ACTIVE"
+}
+=== get_profile_2.json
+{
+ "account_opened": "2022-10-03",
+ "age": 25,
+ "balance": 6002.85,
+ "customer_id": "C01950",
+ "email": "a***@mail.example",
+ "id_number": "******-**-8935",
+ "name": "A*** bin H***",
+ "opened_days_ago": 1526,
+ "phone": "+************85",
+ "preferred_language": "en",
+ "region": "Johor",
+ "wallet_status": "ACTIVE"
+}
+=== get_ticket_1.json
+{
+ "proposals": [
+  {
+   "action": "A-04",
+   "proposal_id": "R-C00013-1",
+   "status": "pending",
+   "waiting_minutes": 0
+  }
+ ],
+ "sim_time": "2026-12-07T09:01",
+ "tickets": []
+}
+=== get_ticket_2.json
+{
+ "proposals": [
+  {
+   "action": "A-04",
+   "proposal_id": "R-C00013-1",
+   "status": "pending",
+   "waiting_minutes": 1
+  }
+ ],
+ "sim_time": "2026-12-07T09:02",
+ "tickets": []
+}
+=== get_ticket_3.json
+{
+ "proposals": [
+  {
+   "action": "A-05",
+   "proposal_id": "R-C00014-1",
+   "status": "pending",
+   "waiting_minutes": 0
+  }
+ ],
+ "sim_time": "2026-12-07T09:01",
+ "tickets": []
+}
+=== get_transactions_1.json
+{
+ "total": 22,
+ "transactions": [
+  {
+   "amount": 400.0,
+   "currency": "MYR",
+   "payee_id": "P00278",
+   "payee_name": "Chong J.",
+   "payee_type": "person",
+   "status": "PENDING",
+   "time": "2026-12-07T08:58",
+   "txn_id": "TX77C1D61F"
+  },
+  {
+   "amount": 2026.49,
+   "currency": "MYR",
+   "payee_id": "P00602",
+   "payee_name": "Hajar b.",
+   "payee_type": "person",
+   "status": "COMPLETED",
+   "time": "2026-12-06T08:58",
+   "txn_id": "T038591"
+  },
+  {
+   "amount": 92.08,
+   "currency": "MYR",
+   "payee_id": "P00060",
+   "payee_name": "Klinik Mesra 60",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-12-03T07:35",
+   "txn_id": "T015736"
+  },
+  {
+   "amount": 48.98,
+   "currency": "MYR",
+   "payee_id": "P00336",
+   "payee_name": "Kavitha a.",
+   "payee_type": "person",
+   "status": "COMPLETED",
+   "time": "2026-11-25T09:52",
+   "txn_id": "T015743"
+  },
+  {
+   "amount": 196.11,
+   "currency": "MYR",
+   "payee_id": "P00032",
+   "payee_name": "Kedai Runcit Aman 32",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-25T05:47",
+   "txn_id": "T015734"
+  },
+  {
+   "amount": 174.79,
+   "currency": "MYR",
+   "payee_id": "P00060",
+   "payee_name": "Klinik Mesra 60",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-21T05:02",
+   "txn_id": "T015751"
+  },
+  {
+   "amount": 51.62,
+   "currency": "MYR",
+   "payee_id": "P00032",
+   "payee_name": "Kedai Runcit Aman 32",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-20T08:37",
+   "txn_id": "T015747"
+  },
+  {
+   "amount": 175.57,
+   "currency": "MYR",
+   "payee_id": "P00069",
+   "payee_name": "Dobi Aman 69",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-20T00:16",
+   "txn_id": "T015750"
+  },
+  {
+   "amount": 78.04,
+   "currency": "MYR",
+   "payee_id": "P00032",
+   "payee_name": "Kedai Runcit Aman 32",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-19T16:31",
+   "txn_id": "T015752"
+  },
+  {
+   "amount": 114.82,
+   "currency": "MYR",
+   "payee_id": "P00032",
+   "payee_name": "Kedai Runcit Aman 32",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-14T13:09",
+   "txn_id": "T015748"
+  },
+  {
+   "amount": 94.13,
+   "currency": "MYR",
+   "payee_id": "P00143",
+   "payee_name": "Maznah b.",
+   "payee_type": "person",
+   "status": "COMPLETED",
+   "time": "2026-11-12T07:56",
+   "txn_id": "T015744"
+  },
+  {
+   "amount": 100.57,
+   "currency": "MYR",
+   "payee_id": "P00032",
+   "payee_name": "Kedai Runcit Aman 32",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-08T08:36",
+   "txn_id": "T015749"
+  },
+  {
+   "amount": 167.65,
+   "currency": "MYR",
+   "payee_id": "P00004",
+   "payee_name": "Kedai Telefon Aman 4",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-07T00:51",
+   "txn_id": "T015735"
+  },
+  {
+   "amount": 76.88,
+   "currency": "MYR",
+   "payee_id": "P00336",
+   "payee_name": "Kavitha a.",
+   "payee_type": "person",
+   "status": "COMPLETED",
+   "time": "2026-11-04T14:44",
+   "txn_id": "T015739"
+  },
+  {
+   "amount": 49.54,
+   "currency": "MYR",
+   "payee_id": "P00060",
+   "payee_name": "Klinik Mesra 60",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-10-31T15:33",
+   "txn_id": "T015746"
+  },
+  {
+   "amount": 26.31,
+   "currency": "MYR",
+   "payee_id": "P00143",
+   "payee_name": "Maznah b.",
+   "payee_type": "person",
+   "status": "COMPLETED",
+   "time": "2026-10-31T03:40",
+   "txn_id": "T015742"
+  },
+  {
+   "amount": 116.28,
+   "currency": "MYR",
+   "payee_id": "P00004",
+   "payee_name": "Kedai Telefon Aman 4",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-10-27T22:24",
+   "txn_id": "T015741"
+  },
+  {
+   "amount": 51.26,
+   "currency": "MYR",
+   "payee_id": "P00069",
+   "payee_name": "Dobi Aman 69",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-10-26T11:31",
+   "txn_id": "T015737"
+  },
+  {
+   "amount": 74.89,
+   "currency": "MYR",
+   "payee_id": "P00143",
+   "payee_name": "Maznah b.",
+   "payee_type": "person",
+   "status": "COMPLETED",
+   "time": "2026-10-25T06:34",
+   "txn_id": "T015738"
+  },
+  {
+   "amount": 73.96,
+   "currency": "MYR",
+   "payee_id": "P00069",
+   "payee_name": "Dobi Aman 69",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-10-24T00:28",
+   "txn_id": "T015745"
+  }
+ ]
+}
+=== get_transactions_2.json
+{
+ "total": 21,
+ "transactions": [
+  {
+   "amount": 390.0,
+   "currency": "MYR",
+   "payee_id": "P00583",
+   "payee_name": "Nurul b.",
+   "payee_type": "person",
+   "status": "COMPLETED",
+   "time": "2026-12-07T06:24",
+   "txn_id": "TXFB3FBFF9"
+  },
+  {
+   "amount": 187.95,
+   "currency": "MYR",
+   "payee_id": "P00054",
+   "payee_name": "Dobi Maju 54",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-12-03T04:42",
+   "txn_id": "T037422"
+  },
+  {
+   "amount": 45.81,
+   "currency": "MYR",
+   "payee_id": "P00048",
+   "payee_name": "Stesen Minyak Cahaya 48",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-30T18:46",
+   "txn_id": "T037435"
+  },
+  {
+   "amount": 205.81,
+   "currency": "MYR",
+   "payee_id": "P00224",
+   "payee_name": "Foo Z.",
+   "payee_type": "person",
+   "status": "COMPLETED",
+   "time": "2026-11-29T01:16",
+   "txn_id": "T037434"
+  },
+  {
+   "amount": 93.75,
+   "currency": "MYR",
+   "payee_id": "P00224",
+   "payee_name": "Foo Z.",
+   "payee_type": "person",
+   "status": "COMPLETED",
+   "time": "2026-11-27T06:54",
+   "txn_id": "T037427"
+  },
+  {
+   "amount": 91.83,
+   "currency": "MYR",
+   "payee_id": "P00034",
+   "payee_name": "Klinik Mesra 34",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-24T15:31",
+   "txn_id": "T037423"
+  },
+  {
+   "amount": 58.72,
+   "currency": "MYR",
+   "payee_id": "P00224",
+   "payee_name": "Foo Z.",
+   "payee_type": "person",
+   "status": "COMPLETED",
+   "time": "2026-11-22T18:48",
+   "txn_id": "T037438"
+  },
+  {
+   "amount": 104.56,
+   "currency": "MYR",
+   "payee_id": "P00224",
+   "payee_name": "Foo Z.",
+   "payee_type": "person",
+   "status": "COMPLETED",
+   "time": "2026-11-20T17:02",
+   "txn_id": "T037439"
+  },
+  {
+   "amount": 133.38,
+   "currency": "MYR",
+   "payee_id": "P00024",
+   "payee_name": "Dobi Pelita 24",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-19T11:43",
+   "txn_id": "T037429"
+  },
+  {
+   "amount": 122.14,
+   "currency": "MYR",
+   "payee_id": "P00048",
+   "payee_name": "Stesen Minyak Cahaya 48",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-16T05:09",
+   "txn_id": "T037436"
+  },
+  {
+   "amount": 29.43,
+   "currency": "MYR",
+   "payee_id": "P00048",
+   "payee_name": "Stesen Minyak Cahaya 48",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-15T03:56",
+   "txn_id": "T037440"
+  },
+  {
+   "amount": 163.97,
+   "currency": "MYR",
+   "payee_id": "P00048",
+   "payee_name": "Stesen Minyak Cahaya 48",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-08T07:01",
+   "txn_id": "T037441"
+  },
+  {
+   "amount": 197.84,
+   "currency": "MYR",
+   "payee_id": "P00054",
+   "payee_name": "Dobi Maju 54",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-06T19:54",
+   "txn_id": "T037428"
+  },
+  {
+   "amount": 99.29,
+   "currency": "MYR",
+   "payee_id": "P00048",
+   "payee_name": "Stesen Minyak Cahaya 48",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-04T11:20",
+   "txn_id": "T037432"
+  },
+  {
+   "amount": 145.28,
+   "currency": "MYR",
+   "payee_id": "P00024",
+   "payee_name": "Dobi Pelita 24",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-04T02:47",
+   "txn_id": "T037431"
+  },
+  {
+   "amount": 108.78,
+   "currency": "MYR",
+   "payee_id": "P00024",
+   "payee_name": "Dobi Pelita 24",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-11-03T15:14",
+   "txn_id": "T037425"
+  },
+  {
+   "amount": 18.22,
+   "currency": "MYR",
+   "payee_id": "P00034",
+   "payee_name": "Klinik Mesra 34",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-10-18T13:34",
+   "txn_id": "T037433"
+  },
+  {
+   "amount": 219.46,
+   "currency": "MYR",
+   "payee_id": "P00390",
+   "payee_name": "Aisyah b.",
+   "payee_type": "person",
+   "status": "COMPLETED",
+   "time": "2026-10-16T10:38",
+   "txn_id": "T037426"
+  },
+  {
+   "amount": 219.43,
+   "currency": "MYR",
+   "payee_id": "P00048",
+   "payee_name": "Stesen Minyak Cahaya 48",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-10-15T01:06",
+   "txn_id": "T037424"
+  },
+  {
+   "amount": 174.32,
+   "currency": "MYR",
+   "payee_id": "P00024",
+   "payee_name": "Dobi Pelita 24",
+   "payee_type": "merchant",
+   "status": "COMPLETED",
+   "time": "2026-10-13T03:48",
+   "txn_id": "T037437"
+  }
+ ]
+}
+=== propose_action_1.json
+{
+ "proposal_id": "R-C00013-1",
+ "status": "pending"
+}
+=== propose_action_2.json
+{
+ "proposal_id": "R-C00014-1",
+ "status": "pending"
+}
+=== propose_action_3.json
+{
+ "proposal_id": "R-C00014-2",
+ "status": "pending"
+}
+=== start_verification_1.json
+{
+ "attempts_left": 2,
+ "need_correct": 2,
+ "questions": [
+  "last_amount",
+  "email",
+  "open_month",
+  "last_payee"
+ ],
+ "sent_to": "registered device"
+}
+=== start_verification_2.json
+{
+ "attempts_left": 2,
+ "need_correct": 2,
+ "questions": [
+  "last_amount",
+  "email",
+  "open_month",
+  "last_payee"
+ ],
+ "sent_to": "registered device"
+}
+=== start_verification_3.json
+{
+ "attempts_left": 2,
+ "need_correct": 2,
+ "questions": [
+  "last_amount",
+  "email",
+  "open_month",
+  "last_payee"
+ ],
+ "sent_to": "registered device"
+}

@@ -1,0 +1,15 @@
+.env
+*.key
+secrets/
+state/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+selamatpay-sim-image.tar
+*.db
+audit*.jsonl
+*.witness
+results_*.json
+results/raw/
+.DS_Store
